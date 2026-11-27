@@ -24,10 +24,13 @@ export function createWorld() {
 }
 
 function addObstacle(world, kind, x) {
+  // Hitboxes are a few pixels smaller than the art on every side: grazing
+  // the very top corner of a fence is a near miss, not a wound. The game
+  // should punish running into an obstacle, not a 3-pixel clip.
   const base = { kind, x, passed: false };
-  if (kind === 'fence') Object.assign(base, { w: 56, h: 46 });
-  if (kind === 'hay') Object.assign(base, { w: 62, h: 54 });
-  if (kind === 'oven') Object.assign(base, { w: 84, h: 96 });
+  if (kind === 'fence') Object.assign(base, { w: 50, h: 40 });
+  if (kind === 'hay') Object.assign(base, { w: 56, h: 48 });
+  if (kind === 'oven') Object.assign(base, { w: 78, h: 90 });
   if (kind === 'puddle') Object.assign(base, { w: 92, h: 12 });
   world.obstacles.push(base);
   return base;
@@ -40,8 +43,13 @@ function addCollectible(world, kind, x, y) {
 function spawnCluster(game) {
   const { world, random, speed } = game;
   const startX = CONFIG.width + 120;
-  const roll = random();
+  let roll = random();
   const groundY = CONFIG.groundY;
+  // Early game is gentle: the first 150m are single fences and hay bales
+  // only, and the double fence waits until 250m, so a new player learns the
+  // jump before the game asks for two in a row.
+  if (game.distance < 150) roll = roll < 0.5 ? 0.1 : 0.3;
+  if (game.distance < 250 && roll >= 0.55 && roll < 0.7) roll = 0.1;
   if (roll < 0.2) {
     addObstacle(world, 'fence', startX);
     addCollectible(world, 'corn', startX - 40, groundY - 110);
@@ -58,8 +66,8 @@ function spawnCluster(game) {
     addCollectible(world, 'corn', startX + 60, groundY - 150);
   } else if (roll < 0.7) {
     addObstacle(world, 'fence', startX);
-    addObstacle(world, 'fence', startX + 170);
-    addCollectible(world, 'corn', startX + 85, groundY - 120);
+    addObstacle(world, 'fence', startX + 300);
+    addCollectible(world, 'corn', startX + 150, groundY - 120);
   } else if (roll < 0.82) {
     // A carving knife drops from the sky, telegraphed first.
     const targetX = Math.min(game.turkey.x + 300, CONFIG.width - 120);
@@ -153,7 +161,7 @@ export function checkCollisions(game) {
   }
   for (const k of game.world.knives) {
     if (k.state === 'falling' || k.state === 'stuck') {
-      const kb = { x: k.x - 10, y: k.y - 56, w: 20, h: 56 };
+      const kb = { x: k.x - 8, y: k.y - 50, w: 16, h: 50 };
       if (!k.passed && boxesOverlap(box, kb)) {
         k.passed = true;
         events.push({ type: 'hit', obstacle: k });

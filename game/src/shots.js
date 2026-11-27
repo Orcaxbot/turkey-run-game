@@ -5,9 +5,9 @@ import { CONFIG } from './config.js';
 
 function placeObstacle(game, kind, x) {
   const base = { kind, x, passed: false };
-  if (kind === 'fence') Object.assign(base, { w: 56, h: 46 });
-  if (kind === 'hay') Object.assign(base, { w: 62, h: 54 });
-  if (kind === 'oven') Object.assign(base, { w: 84, h: 96 });
+  if (kind === 'fence') Object.assign(base, { w: 50, h: 40 });
+  if (kind === 'hay') Object.assign(base, { w: 56, h: 48 });
+  if (kind === 'oven') Object.assign(base, { w: 78, h: 90 });
   if (kind === 'puddle') Object.assign(base, { w: 92, h: 12 });
   game.world.obstacles.push(base);
 }

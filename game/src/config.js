@@ -27,8 +27,8 @@ export const CONFIG = {
   pumpkinScore: 25,
   featherScore: 50,
   // Spawning: distance (in px of travel) between obstacle clusters.
-  minClusterGap: 300,
+  minClusterGap: 330,
   maxClusterGap: 560,
   // How far ahead of the right edge a falling knife is telegraphed.
-  knifeWarnSeconds: 0.85,
+  knifeWarnSeconds: 1.0,
 };
